@@ -172,7 +172,7 @@ const createStyles = (colors: ThemeColors) =>
   formCard: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: 20,
+    borderRadius: 28,
     borderWidth: 1,
     gap: spacing.m,
     padding: spacing.l
@@ -211,7 +211,7 @@ const createStyles = (colors: ThemeColors) =>
   input: {
     backgroundColor: colors.surfaceMuted,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: 18,
     borderWidth: 1,
     color: colors.textPrimary,
     fontSize: typography.body,
@@ -249,7 +249,7 @@ const createStyles = (colors: ThemeColors) =>
   submitButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: 16,
+    borderRadius: 999,
     paddingHorizontal: spacing.m,
     paddingVertical: 15
   },

@@ -18,6 +18,7 @@ export function StudySessionAnswerActions({
   return (
     <View style={styles.actionRow}>
       <Pressable
+        accessibilityRole="button"
         disabled={isSubmittingAnswer}
         onPress={() => {
           onSubmitAnswer(false);
@@ -35,6 +36,7 @@ export function StudySessionAnswerActions({
         </Text>
       </Pressable>
       <Pressable
+        accessibilityRole="button"
         disabled={isSubmittingAnswer}
         onPress={() => {
           onSubmitAnswer(true);
@@ -63,10 +65,12 @@ const createStyles = (colors: ThemeColors) =>
   },
   answerButton: {
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: 999,
     flex: 1,
     paddingHorizontal: spacing.m,
-    paddingVertical: spacing.m
+    paddingVertical: spacing.m,
+    minHeight: 54,
+    justifyContent: 'center'
   },
   answerButtonMuted: {
     backgroundColor: colors.warningSoft,

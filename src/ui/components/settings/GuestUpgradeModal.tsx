@@ -1,5 +1,6 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { QuickModalSurface } from '../layout/QuickModalSurface';
 import { useAppStrings } from '../../strings';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../theme';
 
@@ -22,12 +23,14 @@ export function GuestUpgradeModal({
 }: GuestUpgradeModalProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
 
   return (
-    <Modal animationType="fade" onRequestClose={onClose} transparent visible={visible}>
-      <View style={styles.modalBackdrop}>
+    <Modal animationType="none" onRequestClose={onClose} transparent visible={visible}>
+      <View style={[styles.modalBackdrop, isDesktop ? null : styles.overlayMobile]}>
         <Pressable onPress={onClose} style={StyleSheet.absoluteFill} />
-        <View style={styles.modalCard}>
+        <QuickModalSurface style={styles.modalCard} visible={visible}>
           <Text style={styles.modalTitle}>{title}</Text>
           <Text style={styles.modalSupport}>{support}</Text>
           <View style={styles.modalActions}>
@@ -38,7 +41,7 @@ export function GuestUpgradeModal({
               <Text style={styles.modalPrimaryActionLabel}>{actionLabel}</Text>
             </Pressable>
           </View>
-        </View>
+        </QuickModalSurface>
       </View>
     </Modal>
   );
@@ -52,6 +55,10 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       justifyContent: 'center',
       padding: spacing.l
+    },
+    overlayMobile: {
+      justifyContent: 'flex-end',
+      paddingBottom: 12
     },
     modalCard: {
       backgroundColor: colors.surface,

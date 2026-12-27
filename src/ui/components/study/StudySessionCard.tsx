@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  Animated,
-  Image,
-  PanResponder,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View
-} from 'react-native';
+import { Animated, Image, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { StudyQueueItem } from '../../../core/models/StudySession';
 import { getLocalizedStudyFieldLabel } from '../../../features/study/studySessionStats';
@@ -157,6 +148,7 @@ export function StudySessionCard({
 
         {!revealAnswer ? (
           <Pressable
+            accessibilityRole="button"
             disabled={isSubmittingAnswer}
             onPress={onRevealAnswer}
             style={[styles.promptSurface, isSubmittingAnswer ? styles.buttonDisabled : null]}
@@ -172,45 +164,47 @@ export function StudySessionCard({
           </Pressable>
         ) : (
           <>
-            {currentItem.prompt.kind === 'image' ? (
-              <View style={styles.imagePromptWrap}>
-                <Image source={{ uri: currentItem.prompt.value }} style={styles.imagePrompt} />
-                <Text style={styles.imageHint}>{strings.studyCard.imagePrompt}</Text>
-              </View>
-            ) : (
-              <Text style={styles.promptValue}>{currentItem.prompt.value}</Text>
-            )}
+            <View style={styles.revealedBody}>
+              {currentItem.prompt.kind === 'image' ? (
+                <View style={styles.imagePromptWrap}>
+                  <Image
+                    source={{ uri: currentItem.prompt.value }}
+                    style={[styles.imagePrompt, styles.imagePromptRevealed]}
+                  />
+                  <Text style={styles.imageHint}>{strings.studyCard.imagePrompt}</Text>
+                </View>
+              ) : (
+                <Text style={styles.promptValue}>{currentItem.prompt.value}</Text>
+              )}
 
-            <Animated.View
-              style={[
-                styles.answerWrap,
-                {
-                  opacity: answerReveal,
-                  transform: [
-                    {
-                      translateY: answerReveal.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [8, 0]
-                      })
-                    }
-                  ]
-                }
-              ]}
-            >
-              <Text style={styles.answerLabel}>
-                {getLocalizedStudyFieldLabel(currentItem.response.label, strings.locale)}
-              </Text>
-              <Text style={styles.answerValue}>{currentItem.response.value}</Text>
-            </Animated.View>
+              <Animated.View
+                style={[
+                  styles.answerWrap,
+                  {
+                    opacity: answerReveal,
+                    transform: [
+                      {
+                        translateY: answerReveal.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [8, 0]
+                        })
+                      }
+                    ]
+                  }
+                ]}
+              >
+                <Text style={styles.answerLabel}>
+                  {getLocalizedStudyFieldLabel(currentItem.response.label, strings.locale)}
+                </Text>
+                <Text style={styles.answerValue}>{currentItem.response.value}</Text>
+              </Animated.View>
+            </View>
           </>
         )}
       </Animated.View>
 
       {revealAnswer ? (
-        <StudySessionAnswerActions
-          isSubmittingAnswer={isSubmittingAnswer}
-          onSubmitAnswer={onSubmitAnswer}
-        />
+        <StudySessionAnswerActions isSubmittingAnswer={isSubmittingAnswer} onSubmitAnswer={onSubmitAnswer} />
       ) : null}
     </View>
   );
@@ -223,14 +217,19 @@ const createStyles = (colors: ThemeColors) =>
       gap: spacing.m
     },
     studyCard: {
-      backgroundColor: colors.surface,
+      backgroundColor: colors.primarySoft,
       borderColor: colors.borderStrong,
-      borderRadius: 28,
+      borderRadius: 36,
       borderWidth: 1,
       flex: 1,
       gap: spacing.m,
       minHeight: 0,
-      padding: spacing.l
+      padding: spacing.l,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.22,
+      shadowRadius: 22,
+      elevation: 4
     },
     promptLabel: {
       color: colors.textMuted,
@@ -240,14 +239,21 @@ const createStyles = (colors: ThemeColors) =>
     },
     promptSurface: {
       alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderRadius: 28,
+      borderWidth: 1,
       flex: 1,
       justifyContent: 'center',
+      paddingHorizontal: spacing.l,
       paddingVertical: spacing.l
     },
     promptValue: {
       color: colors.textPrimary,
       fontSize: typography.hero,
-      fontWeight: '700'
+      fontWeight: '700',
+      letterSpacing: -0.8,
+      textAlign: 'center'
     },
     imagePromptWrap: {
       alignItems: 'center',
@@ -260,15 +266,29 @@ const createStyles = (colors: ThemeColors) =>
       height: 260,
       width: '100%'
     },
+    imagePromptRevealed: {
+      height: 180
+    },
     imageHint: {
       color: colors.textSecondary,
       fontSize: typography.caption
     },
     answerWrap: {
-      borderTopColor: colors.border,
-      borderTopWidth: 1,
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderRadius: 24,
+      borderWidth: 1,
       gap: spacing.s,
-      paddingTop: spacing.m
+      padding: spacing.m
+    },
+    revealedBody: {
+      alignSelf: 'center',
+      flex: 1,
+      gap: spacing.l,
+      justifyContent: 'center',
+      maxWidth: 680,
+      paddingVertical: spacing.s,
+      width: '100%'
     },
     answerLabel: {
       color: colors.primary,

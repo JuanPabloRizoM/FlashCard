@@ -1,5 +1,6 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { QuickModalSurface } from '../layout/QuickModalSurface';
 import { useAppStrings } from '../../strings';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../theme';
 
@@ -16,23 +17,25 @@ export function StudySessionPauseDialog({
 }: StudySessionPauseDialogProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
 
   return (
-    <Modal animationType="fade" onRequestClose={onResume} transparent visible={visible}>
-      <View style={styles.overlay}>
+    <Modal animationType="none" onRequestClose={onResume} transparent visible={visible}>
+      <View style={[styles.overlay, isDesktop ? null : styles.overlayMobile]}>
         <Pressable onPress={onResume} style={StyleSheet.absoluteFill} />
-        <View style={styles.card}>
+        <QuickModalSurface style={styles.card} visible={visible}>
           <Text style={styles.title}>{strings.studyStats.pauseTitle}</Text>
           <Text style={styles.support}>{strings.studyStats.pauseSupport}</Text>
           <View style={styles.actions}>
-            <Pressable onPress={onResume} style={styles.primaryButton}>
+            <Pressable accessibilityRole="button" onPress={onResume} style={styles.primaryButton}>
               <Text style={styles.primaryButtonLabel}>{strings.studyStats.resumeSession}</Text>
             </Pressable>
-            <Pressable onPress={onLeave} style={styles.secondaryButton}>
+            <Pressable accessibilityRole="button" onPress={onLeave} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonLabel}>{strings.studyStats.stopSession}</Text>
             </Pressable>
           </View>
-        </View>
+        </QuickModalSurface>
       </View>
     </Modal>
   );
@@ -46,6 +49,10 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       justifyContent: 'center',
       padding: spacing.l
+    },
+    overlayMobile: {
+      justifyContent: 'flex-end',
+      paddingBottom: 12
     },
     card: {
       backgroundColor: colors.surface,

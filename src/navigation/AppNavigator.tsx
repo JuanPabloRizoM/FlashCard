@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
 import { NavigationContainer, getFocusedRouteNameFromRoute, type Theme as NavigationTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
@@ -18,6 +19,38 @@ export function AppNavigator() {
   const { resolvedTheme } = useAppSettings();
   const colors = useThemeColors();
   const strings = useAppStrings();
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
+  const tabBarStyle = isDesktop
+    ? {
+        backgroundColor: colors.surfaceMuted,
+        borderRightColor: colors.border,
+        borderRightWidth: 1,
+        borderTopWidth: 0,
+        width: 232,
+        minWidth: 232,
+        paddingHorizontal: 12,
+        paddingTop: 28
+      }
+    : {
+        position: 'absolute' as const,
+        bottom: 12,
+        left: 14,
+        right: 14,
+        height: 72,
+        borderRadius: 999,
+        borderTopWidth: 0,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.surface,
+        paddingTop: spacing.xs,
+        paddingBottom: spacing.xs,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.24,
+        shadowRadius: 24,
+        elevation: 8
+      };
 
   const navigationTheme = useMemo<NavigationTheme>(
     () => ({
@@ -44,22 +77,20 @@ export function AppNavigator() {
     <NavigationContainer theme={navigationTheme}>
       <Tab.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.textPrimary,
-          headerShadowVisible: false,
+          tabBarPosition: isDesktop ? 'left' : 'bottom',
+          tabBarVariant: isDesktop ? 'material' : 'uikit',
+          headerShown: false,
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: colors.textMuted,
+          tabBarActiveBackgroundColor: colors.primarySoft,
+          tabBarItemStyle: isDesktop ? { borderRadius: 14, marginVertical: 3 } : { borderRadius: 999 },
+          tabBarHideOnKeyboard: true,
           tabBarLabelStyle: {
             fontSize: typography.overline,
             fontWeight: '700',
-            marginBottom: spacing.xs
+            marginBottom: isDesktop ? 0 : spacing.xs
           },
-          tabBarStyle: {
-            backgroundColor: colors.surface,
-            borderTopColor: colors.border,
-            height: 72,
-            paddingTop: spacing.xs
-          }
+          tabBarStyle
         }}
       >
         <Tab.Screen
@@ -92,14 +123,7 @@ export function AppNavigator() {
               title: strings.tabs.study,
               tabBarLabel: strings.tabs.study,
               tabBarIcon: ({ color, focused }) => <TabBarIcon color={color} focused={focused} name="study" />,
-              tabBarStyle: isDashboardRoute
-                ? {
-                    backgroundColor: colors.surface,
-                    borderTopColor: colors.border,
-                    height: 72,
-                    paddingTop: spacing.xs
-                  }
-                : { display: 'none' }
+              tabBarStyle: isDashboardRoute ? tabBarStyle : { display: 'none' }
             };
           }}
         />

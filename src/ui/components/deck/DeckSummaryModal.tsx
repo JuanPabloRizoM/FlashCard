@@ -1,7 +1,8 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { Deck } from '../../../core/models/Deck';
 import type { DeckStudyInsights } from '../../../features/study/studyInsights';
+import { QuickModalSurface } from '../layout/QuickModalSurface';
 import { useAppStrings } from '../../strings';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../theme';
 import { DeckReadinessBadge } from './DeckReadinessBadge';
@@ -10,6 +11,7 @@ import { DeckSummaryMetaPill, DeckSummaryStat } from './DeckSummaryPieces';
 type DeckSummaryModalProps = {
   deck: Deck | null;
   insights: DeckStudyInsights | null;
+  origin?: { x: number; y: number } | null;
   visible: boolean;
   onClose: () => void;
   onOpenCards: () => void;
@@ -19,6 +21,7 @@ type DeckSummaryModalProps = {
 export function DeckSummaryModal({
   deck,
   insights,
+  origin,
   visible,
   onClose,
   onOpenCards,
@@ -26,6 +29,8 @@ export function DeckSummaryModal({
 }: DeckSummaryModalProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
 
   if (!visible || deck == null) {
     return null;
@@ -38,8 +43,8 @@ export function DeckSummaryModal({
   const readinessMessage = insights?.readinessMessage ?? strings.deckInsights.readinessMessageEmpty;
 
   return (
-    <Modal animationType="fade" onRequestClose={onClose} transparent visible={visible}>
-      <View style={styles.overlay}>
+    <Modal animationType="none" onRequestClose={onClose} transparent visible={visible}>
+      <View style={[styles.overlay, isDesktop ? null : styles.overlayMobile]}>
         <Pressable
           accessibilityLabel={strings.screens.deckDetail.closeSummary}
           accessibilityRole="button"
@@ -47,7 +52,7 @@ export function DeckSummaryModal({
           style={StyleSheet.absoluteFill}
         />
 
-        <View style={styles.modalCard}>
+        <QuickModalSurface origin={origin} style={styles.modalCard} visible={visible}>
           <View style={styles.headerRow}>
             <View style={styles.headerCopy}>
               <Text style={styles.eyebrow}>{strings.screens.deckDetail.summaryEyebrow}</Text>
@@ -104,7 +109,7 @@ export function DeckSummaryModal({
           <Pressable accessibilityRole="button" onPress={onClose} style={styles.closeAction}>
             <Text style={styles.closeActionLabel}>{strings.screens.deckDetail.closeSummary}</Text>
           </Pressable>
-        </View>
+        </QuickModalSurface>
       </View>
     </Modal>
   );
@@ -118,6 +123,10 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       justifyContent: 'center',
       padding: spacing.l
+    },
+    overlayMobile: {
+      justifyContent: 'flex-end',
+      paddingBottom: 12
     },
     modalCard: {
       backgroundColor: colors.surface,

@@ -108,7 +108,7 @@ const createStyles = (colors: ThemeColors) =>
     optionCard: {
       backgroundColor: colors.surfaceMuted,
       borderColor: colors.border,
-      borderRadius: 16,
+      borderRadius: 22,
       borderWidth: 1,
       gap: spacing.xs,
       padding: spacing.m
@@ -120,7 +120,7 @@ const createStyles = (colors: ThemeColors) =>
     optionCardFeatured: {
       backgroundColor: colors.surface,
       borderColor: colors.borderStrong,
-      borderRadius: 18,
+      borderRadius: 26,
       padding: spacing.l
     },
     optionCardUtility: {

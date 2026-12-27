@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { CardImportPreview } from '../../../features/cards/cardImport';
 import type {
@@ -90,6 +90,8 @@ export function ImportHubPanel({
 }: ImportHubPanelProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
   const [activeSource, setActiveSource] = useState<ImportHubSource>('notebooklm');
 
   const sourceOptions = useMemo<Array<ImportHubChoiceOption<ImportHubSource>>>(
@@ -123,7 +125,7 @@ export function ImportHubPanel({
       : strings.importHub.targetDeckMissing;
 
   return (
-    <View style={styles.panel}>
+    <View style={[styles.panel, isDesktop ? styles.panelDesktop : null]}>
       <View style={styles.headerBlock}>
         <Text style={styles.panelTitle}>{strings.importHub.title}</Text>
         <Text style={styles.panelSubtitle}>{strings.importHub.subtitle}</Text>
@@ -218,10 +220,13 @@ const createStyles = (colors: ThemeColors) =>
     panel: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
-      borderRadius: 20,
+      borderRadius: 28,
       borderWidth: 1,
       gap: spacing.l,
       padding: spacing.l
+    },
+    panelDesktop: {
+      borderRadius: 18
     },
     headerBlock: {
       gap: spacing.xs

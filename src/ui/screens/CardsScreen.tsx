@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
@@ -12,10 +12,7 @@ import { CardListFilterBar } from '../components/card/CardListFilterBar';
 import { CardWorkspaceCardList } from '../components/card/CardWorkspaceCardList';
 import { CardWorkspaceDeckSelector } from '../components/card/CardWorkspaceDeckSelector';
 import { CardWorkspaceNoDecks } from '../components/card/CardWorkspaceNoDecks';
-import {
-  CardWorkspaceModeSwitch,
-  type CardWorkspaceMode
-} from '../components/card/CardWorkspaceModeSwitch';
+import { CardWorkspaceModeSwitch, type CardWorkspaceMode } from '../components/card/CardWorkspaceModeSwitch';
 import { CardWorkspacePanel } from '../components/card/CardWorkspacePanel';
 import { CardWorkspaceFeedbackState } from '../components/card/CardWorkspaceFeedbackState';
 import { getCardListEmptyState, matchesCardListFilter, type CardListFilter } from '../components/card/cardListFilters';
@@ -29,6 +26,8 @@ type CardsScreenProps = BottomTabScreenProps<RootTabParamList, 'Cards'>;
 export function CardsScreen({ navigation, route }: CardsScreenProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
   const routeSelectedDeckId = route.params?.selectedDeckId ?? null;
   const [decks, setDecks] = useState<Deck[]>([]);
   const [handoffDeckId, setHandoffDeckId] = useState<number | null>(routeSelectedDeckId);
@@ -38,10 +37,7 @@ export function CardsScreen({ navigation, route }: CardsScreenProps) {
   const [deckScreenError, setDeckScreenError] = useState<string | null>(null);
   const [isLoadingDecks, setIsLoadingDecks] = useState(true);
 
-  const selectedDeck = useMemo(
-    () => decks.find((deck) => deck.id === selectedDeckId) ?? null,
-    [decks, selectedDeckId]
-  );
+  const selectedDeck = useMemo(() => decks.find((deck) => deck.id === selectedDeckId) ?? null, [decks, selectedDeckId]);
   const {
     cards,
     editingCardId,
@@ -105,14 +101,9 @@ export function CardsScreen({ navigation, route }: CardsScreenProps) {
       setDeckScreenError(null);
     }
   });
-  const isEditorLocked =
-    isSubmitting || isImportSubmitting || isCsvImportSubmitting || isDeckImportSubmitting;
+  const isEditorLocked = isSubmitting || isImportSubmitting || isCsvImportSubmitting || isDeckImportSubmitting;
   const isImportLocked =
-    isSubmitting ||
-    isImportSubmitting ||
-    isCsvImportSubmitting ||
-    isDeckImportSubmitting ||
-    editingCardId != null;
+    isSubmitting || isImportSubmitting || isCsvImportSubmitting || isDeckImportSubmitting || editingCardId != null;
   useEffect(() => {
     if (routeSelectedDeckId == null) {
       return;
@@ -148,9 +139,7 @@ export function CardsScreen({ navigation, route }: CardsScreenProps) {
           }
 
           setDecks(storedDecks);
-          setSelectedDeckId((currentDeckId) =>
-            resolveSelectedDeckId(storedDecks, currentDeckId, handoffDeckId)
-          );
+          setSelectedDeckId((currentDeckId) => resolveSelectedDeckId(storedDecks, currentDeckId, handoffDeckId));
           setHandoffDeckId(null);
           setDeckScreenError(null);
         } catch {
@@ -214,71 +203,77 @@ export function CardsScreen({ navigation, route }: CardsScreenProps) {
   return (
     <ScreenContainer title={strings.screens.cards.title} subtitle={strings.screens.cards.subtitle}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <CardWorkspaceDeckSelector
-          decks={decks}
-          isDisabled={isEditorLocked}
-          isEditing={editingCardId != null}
-          onSelectDeck={setSelectedDeckId}
-          selectedDeckId={selectedDeckId}
-          selectedDeckName={selectedDeck?.name ?? null}
-        />
-        <CardWorkspaceModeSwitch
-          activeMode={workspaceMode}
-          isDisabled={isEditorLocked || editingCardId != null}
-          onChangeMode={setWorkspaceMode}
-        />
-        {deckScreenError != null || screenError != null ? (
-          <View style={styles.workspaceHeader}>
-            {deckScreenError != null ? <Text style={styles.errorText}>{deckScreenError}</Text> : null}
-            {screenError != null ? <Text style={styles.errorText}>{screenError}</Text> : null}
+        <View style={[styles.workspaceGrid, isDesktop ? styles.workspaceGridDesktop : null]}>
+          <View style={[styles.workspaceSidebar, isDesktop ? styles.workspaceSidebarDesktop : null]}>
+            <CardWorkspaceDeckSelector
+              decks={decks}
+              isDisabled={isEditorLocked}
+              isEditing={editingCardId != null}
+              onSelectDeck={setSelectedDeckId}
+              selectedDeckId={selectedDeckId}
+              selectedDeckName={selectedDeck?.name ?? null}
+            />
+            <CardWorkspaceModeSwitch
+              activeMode={workspaceMode}
+              isDisabled={isEditorLocked || editingCardId != null}
+              onChangeMode={setWorkspaceMode}
+            />
           </View>
-        ) : null}
-        <CardWorkspacePanel
-          canSubmit={canSubmit}
-          deckImportPreview={deckImportPreview}
-          deckImportResultMessage={deckImportResultMessage}
-          deckImportText={deckImportText}
-          draftApplication={draftApplication}
-          draftDescription={draftDescription}
-          draftImageUri={draftImageUri}
-          draftFront={draftFront}
-          draftBack={draftBack}
-          editingCardId={editingCardId}
-          formError={formError}
-          importPreview={importPreview}
-          importResultMessage={importResultMessage}
-          importText={importText}
-          csvFileName={csvFileName}
-          csvHeaders={csvHeaders}
-          csvImportResultMessage={csvImportResultMessage}
-          csvMapping={csvMapping}
-          csvPreview={csvPreview}
-          isDeckImportSubmitting={isDeckImportSubmitting}
-          isEditorLocked={isEditorLocked}
-          isImportLocked={isImportLocked}
-          isImportSubmitting={isImportSubmitting}
-          isCsvImportSubmitting={isCsvImportSubmitting}
-          mode={workspaceMode}
-          onChangeCsvMapping={onChangeCsvMapping}
-          onCancelEditing={onCancelEditing}
-          onClearDeckImport={onClearDeckImport}
-          onClearImport={onClearImport}
-          onClearCsvImport={onClearCsvImport}
-          onDeckImportTextChange={onDeckImportTextChange}
-          onDraftApplicationChange={onDraftApplicationChange}
-          onDraftDescriptionChange={onDraftDescriptionChange}
-          onDraftImageUriChange={onDraftImageUriChange}
-          onDraftFrontChange={onDraftFrontChange}
-          onDraftBackChange={onDraftBackChange}
-          onImportCards={onImportCards}
-          onImportCsv={onImportCsv}
-          onImportDeck={onImportDeck}
-          onImportTextChange={onImportTextChange}
-          onPickCsvFile={onPickCsvFile}
-          onSaveCard={onSaveCard}
-          saveFeedbackMessage={saveFeedbackMessage}
-          selectedDeckName={selectedDeck?.name ?? null}
-        />
+          <View style={styles.workspaceMain}>
+            {deckScreenError != null || screenError != null ? (
+              <View style={styles.workspaceHeader}>
+                {deckScreenError != null ? <Text style={styles.errorText}>{deckScreenError}</Text> : null}
+                {screenError != null ? <Text style={styles.errorText}>{screenError}</Text> : null}
+              </View>
+            ) : null}
+            <CardWorkspacePanel
+              canSubmit={canSubmit}
+              deckImportPreview={deckImportPreview}
+              deckImportResultMessage={deckImportResultMessage}
+              deckImportText={deckImportText}
+              draftApplication={draftApplication}
+              draftDescription={draftDescription}
+              draftImageUri={draftImageUri}
+              draftFront={draftFront}
+              draftBack={draftBack}
+              editingCardId={editingCardId}
+              formError={formError}
+              importPreview={importPreview}
+              importResultMessage={importResultMessage}
+              importText={importText}
+              csvFileName={csvFileName}
+              csvHeaders={csvHeaders}
+              csvImportResultMessage={csvImportResultMessage}
+              csvMapping={csvMapping}
+              csvPreview={csvPreview}
+              isDeckImportSubmitting={isDeckImportSubmitting}
+              isEditorLocked={isEditorLocked}
+              isImportLocked={isImportLocked}
+              isImportSubmitting={isImportSubmitting}
+              isCsvImportSubmitting={isCsvImportSubmitting}
+              mode={workspaceMode}
+              onChangeCsvMapping={onChangeCsvMapping}
+              onCancelEditing={onCancelEditing}
+              onClearDeckImport={onClearDeckImport}
+              onClearImport={onClearImport}
+              onClearCsvImport={onClearCsvImport}
+              onDeckImportTextChange={onDeckImportTextChange}
+              onDraftApplicationChange={onDraftApplicationChange}
+              onDraftDescriptionChange={onDraftDescriptionChange}
+              onDraftImageUriChange={onDraftImageUriChange}
+              onDraftFrontChange={onDraftFrontChange}
+              onDraftBackChange={onDraftBackChange}
+              onImportCards={onImportCards}
+              onImportCsv={onImportCsv}
+              onImportDeck={onImportDeck}
+              onImportTextChange={onImportTextChange}
+              onPickCsvFile={onPickCsvFile}
+              onSaveCard={onSaveCard}
+              saveFeedbackMessage={saveFeedbackMessage}
+              selectedDeckName={selectedDeck?.name ?? null}
+            />
+          </View>
+        </View>
         <View style={styles.listHeader}>
           <Text style={styles.sectionTitle}>{strings.screens.cards.cardsSectionTitle}</Text>
           <Text style={styles.listCount}>
@@ -302,30 +297,47 @@ export function CardsScreen({ navigation, route }: CardsScreenProps) {
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-  content: {
-    gap: spacing.l,
-    paddingBottom: spacing.xl
-  },
-  workspaceHeader: {
-    gap: spacing.xs
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontWeight: '700'
-  },
-  errorText: {
-    color: colors.error,
-    fontSize: typography.caption
-  },
-  listHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: spacing.s
-  },
-  listCount: {
-    color: colors.textMuted,
-    fontSize: typography.caption
-  }
-});
+    content: {
+      gap: spacing.l,
+      paddingBottom: spacing.xl
+    },
+    workspaceGrid: {
+      gap: spacing.l
+    },
+    workspaceGridDesktop: {
+      alignItems: 'flex-start',
+      flexDirection: 'row'
+    },
+    workspaceSidebar: {
+      gap: spacing.m
+    },
+    workspaceSidebarDesktop: {
+      width: 280
+    },
+    workspaceMain: {
+      flex: 1,
+      minWidth: 0
+    },
+    workspaceHeader: {
+      gap: spacing.xs
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.body,
+      fontWeight: '700'
+    },
+    errorText: {
+      color: colors.error,
+      fontSize: typography.caption
+    },
+    listHeader: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingTop: spacing.s
+    },
+    listCount: {
+      color: colors.textMuted,
+      fontSize: typography.caption
+    }
+  });

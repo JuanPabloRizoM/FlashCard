@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,6 +14,8 @@ type StudyScreenProps = NativeStackScreenProps<StudyStackParamList, 'StudyDashbo
 export function StudyScreen({ navigation, route }: StudyScreenProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
   const {
     decks,
     selectedDeck,
@@ -93,7 +95,7 @@ export function StudyScreen({ navigation, route }: StudyScreenProps) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.shell}>
+      <View style={[styles.shell, isDesktop ? styles.shellDesktop : styles.shellMobile]}>
         <View style={styles.header}>
           <Text style={styles.eyebrow}>{strings.screens.study.homeEyebrow}</Text>
           <Text style={styles.title}>{strings.screens.study.title}</Text>
@@ -143,11 +145,21 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1
     },
     shell: {
+      alignSelf: 'center',
       flex: 1,
       gap: spacing.m,
-      paddingBottom: spacing.m,
-      paddingHorizontal: spacing.l,
-      paddingTop: spacing.s
+      maxWidth: 1180,
+      width: '100%'
+    },
+    shellMobile: {
+      paddingBottom: 100,
+      paddingHorizontal: 18,
+      paddingTop: spacing.l
+    },
+    shellDesktop: {
+      paddingBottom: spacing.xl,
+      paddingHorizontal: spacing.xxl,
+      paddingTop: spacing.xxl
     },
     header: {
       gap: spacing.xs,
@@ -162,8 +174,9 @@ const createStyles = (colors: ThemeColors) =>
     },
     title: {
       color: colors.textPrimary,
-      fontSize: typography.title,
-      fontWeight: '700'
+      fontSize: typography.hero,
+      fontWeight: '700',
+      letterSpacing: -1.2
     },
     subtitle: {
       color: colors.textSecondary,

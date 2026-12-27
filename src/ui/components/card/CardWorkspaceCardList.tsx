@@ -6,6 +6,7 @@ import { spacing } from '../../theme';
 import { useAppStrings } from '../../strings';
 import { CardWorkspaceFeedbackState } from './CardWorkspaceFeedbackState';
 import { DeckCardListItem } from './DeckCardListItem';
+import { RevealOnScroll } from '../layout/RevealOnScroll';
 
 type CardWorkspaceCardListProps = {
   cards: Card[];
@@ -49,7 +50,8 @@ export function CardWorkspaceCardList({
       contentContainerStyle={cards.length === 0 ? styles.emptyListContent : styles.listContent}
       data={cards}
       keyExtractor={(card) => card.id.toString()}
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
+        <RevealOnScroll delay={index * 30}>
         <DeckCardListItem
           actionLabel={strings.cardsWorkspace.editCardAction}
           card={item}
@@ -65,6 +67,7 @@ export function CardWorkspaceCardList({
             strings.common.savedLocally
           )}
         />
+        </RevealOnScroll>
       )}
       ListEmptyComponent={
         <CardWorkspaceFeedbackState
