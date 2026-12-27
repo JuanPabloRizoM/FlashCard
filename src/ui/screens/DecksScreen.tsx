@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -10,6 +10,7 @@ import { DeckCollectionOverview } from '../components/deck/DeckCollectionOvervie
 import { DeckListItem } from '../components/deck/DeckListItem';
 import { DeckSummaryModal } from '../components/deck/DeckSummaryModal';
 import { ScreenContainer } from '../components/layout/ScreenContainer';
+import { RevealOnScroll } from '../components/layout/RevealOnScroll';
 import { useAppStrings } from '../strings';
 import { spacing, typography, useThemeColors, useThemedStyles, type ThemeColors } from '../theme';
 
@@ -20,7 +21,13 @@ export function DecksScreen() {
   const colors = useThemeColors();
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
   const [selectedDeckId, setSelectedDeckId] = useState<number | null>(null);
+  const [modalOrigin, setModalOrigin] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
   const [isShowingAllDecks, setIsShowingAllDecks] = useState(false);
   const {
     decks,
@@ -39,8 +46,7 @@ export function DecksScreen() {
     [deckInsightsByDeckId, decks]
   );
   const studyableCardCount = useMemo(
-    () =>
-      decks.reduce((total, deck) => total + (deckInsightsByDeckId[deck.id]?.studyableCards ?? 0), 0),
+    () => decks.reduce((total, deck) => total + (deckInsightsByDeckId[deck.id]?.studyableCards ?? 0), 0),
     [deckInsightsByDeckId, decks]
   );
   const visibleDecks = useMemo(
@@ -48,54 +54,58 @@ export function DecksScreen() {
     [decks, isShowingAllDecks]
   );
   const hasMoreDecks = decks.length > INITIAL_VISIBLE_DECKS;
-  const selectedDeck = selectedDeckId != null ? decks.find((deck) => deck.id === selectedDeckId) ?? null : null;
+  const selectedDeck = selectedDeckId != null ? (decks.find((deck) => deck.id === selectedDeckId) ?? null) : null;
 
   return (
     <ScreenContainer title={strings.screens.decks.title}>
       <ScrollView contentContainerStyle={styles.layout} showsVerticalScrollIndicator={false}>
-        <DeckCollectionOverview
-          deckCount={decks.length}
-          readyDeckCount={readyDeckCount}
-          studyableCardCount={studyableCardCount}
-        />
+        <View style={[styles.introGrid, isDesktop ? styles.introGridDesktop : null]}>
+          <View style={isDesktop ? styles.introStatsDesktop : null}>
+            <DeckCollectionOverview
+              deckCount={decks.length}
+              readyDeckCount={readyDeckCount}
+              studyableCardCount={studyableCardCount}
+            />
+          </View>
 
-        <View style={styles.formCard}>
-          <Text style={styles.eyebrow}>{strings.screens.decks.newDeckEyebrow}</Text>
-          <Text style={styles.cardTitle}>{strings.screens.decks.newDeckTitle}</Text>
+          <View style={[styles.formCard, isDesktop ? styles.formCardDesktop : null]}>
+            <Text style={styles.eyebrow}>{strings.screens.decks.newDeckEyebrow}</Text>
+            <Text style={styles.cardTitle}>{strings.screens.decks.newDeckTitle}</Text>
 
-          <Text style={styles.label}>{strings.screens.decks.deckNameLabel}</Text>
-          <TextInput
-            autoCapitalize="sentences"
-            autoCorrect={false}
-            onChangeText={onDraftNameChange}
-            onSubmitEditing={() => {
-              void onCreateDeck();
-            }}
-            placeholder={strings.screens.decks.deckNamePlaceholder}
-            placeholderTextColor={colors.textMuted}
-            returnKeyType="done"
-            style={[styles.input, formError != null ? styles.inputError : null]}
-            value={draftName}
-          />
+            <Text style={styles.label}>{strings.screens.decks.deckNameLabel}</Text>
+            <TextInput
+              autoCapitalize="sentences"
+              autoCorrect={false}
+              onChangeText={onDraftNameChange}
+              onSubmitEditing={() => {
+                void onCreateDeck();
+              }}
+              placeholder={strings.screens.decks.deckNamePlaceholder}
+              placeholderTextColor={colors.textMuted}
+              returnKeyType="done"
+              style={[styles.input, formError != null ? styles.inputError : null]}
+              value={draftName}
+            />
 
-          {formError != null ? <Text style={styles.formError}>{formError}</Text> : null}
+            {formError != null ? <Text style={styles.formError}>{formError}</Text> : null}
 
-          <Pressable
-            accessibilityRole="button"
-            disabled={!canSubmit}
-            onPress={() => {
-              void onCreateDeck();
-            }}
-            style={({ pressed }) => [
-              styles.submitButton,
-              !canSubmit ? styles.submitButtonDisabled : null,
-              pressed && canSubmit ? styles.submitButtonPressed : null
-            ]}
-          >
-            <Text style={styles.submitButtonLabel}>
-              {isSubmitting ? strings.screens.decks.savingDeck : strings.screens.decks.createDeck}
-            </Text>
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={!canSubmit}
+              onPress={() => {
+                void onCreateDeck();
+              }}
+              style={({ pressed }) => [
+                styles.submitButton,
+                !canSubmit ? styles.submitButtonDisabled : null,
+                pressed && canSubmit ? styles.submitButtonPressed : null
+              ]}
+            >
+              <Text style={styles.submitButtonLabel}>
+                {isSubmitting ? strings.screens.decks.savingDeck : strings.screens.decks.createDeck}
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         {screenError != null ? <Text style={styles.screenError}>{screenError}</Text> : null}
@@ -114,15 +124,20 @@ export function DecksScreen() {
           />
         ) : (
           <View style={styles.listContent}>
-            {visibleDecks.map((deck) => (
-              <DeckListItem
-                key={deck.id}
-                deck={deck}
-                insights={deckInsightsByDeckId[deck.id] ?? null}
-                onPress={() => {
-                  setSelectedDeckId(deck.id);
-                }}
-              />
+            {visibleDecks.map((deck, index) => (
+              <RevealOnScroll key={deck.id} delay={index * 30}>
+                <DeckListItem
+                  deck={deck}
+                  insights={deckInsightsByDeckId[deck.id] ?? null}
+                  onPress={(event) => {
+                    setModalOrigin({
+                      x: event.nativeEvent.pageX,
+                      y: event.nativeEvent.pageY
+                    });
+                    setSelectedDeckId(deck.id);
+                  }}
+                />
+              </RevealOnScroll>
             ))}
             {hasMoreDecks && !isShowingAllDecks ? (
               <Pressable
@@ -141,7 +156,8 @@ export function DecksScreen() {
 
       <DeckSummaryModal
         deck={selectedDeck}
-        insights={selectedDeck != null ? deckInsightsByDeckId[selectedDeck.id] ?? null : null}
+        insights={selectedDeck != null ? (deckInsightsByDeckId[selectedDeck.id] ?? null) : null}
+        origin={modalOrigin}
         onClose={() => {
           setSelectedDeckId(null);
         }}
@@ -176,13 +192,28 @@ const createStyles = (colors: ThemeColors) =>
       gap: spacing.l,
       paddingBottom: spacing.xl
     },
+    introGrid: {
+      gap: spacing.l
+    },
+    introGridDesktop: {
+      alignItems: 'stretch',
+      flexDirection: 'row'
+    },
+    introStatsDesktop: {
+      flex: 1,
+      minWidth: 0
+    },
     formCard: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
-      borderRadius: 20,
+      borderRadius: 28,
       borderWidth: 1,
       gap: spacing.m,
       padding: spacing.l
+    },
+    formCardDesktop: {
+      borderRadius: 18,
+      flex: 1
     },
     eyebrow: {
       color: colors.primary,
@@ -204,7 +235,7 @@ const createStyles = (colors: ThemeColors) =>
     input: {
       backgroundColor: colors.surfaceMuted,
       borderColor: colors.border,
-      borderRadius: 14,
+      borderRadius: 18,
       borderWidth: 1,
       color: colors.textPrimary,
       fontSize: typography.body,
@@ -221,7 +252,7 @@ const createStyles = (colors: ThemeColors) =>
     submitButton: {
       alignItems: 'center',
       backgroundColor: colors.primary,
-      borderRadius: 14,
+      borderRadius: 999,
       paddingHorizontal: spacing.m,
       paddingVertical: 14
     },

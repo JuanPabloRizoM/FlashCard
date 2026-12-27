@@ -59,10 +59,10 @@ const createStyles = (colors: ThemeColors) =>
   cardItem: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: 20,
+    borderRadius: 26,
     borderWidth: 1,
     gap: spacing.s,
-    padding: spacing.m
+    padding: spacing.l
   },
   cardHeaderRow: {
     alignItems: 'flex-start',

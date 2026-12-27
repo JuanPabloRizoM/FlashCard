@@ -1,8 +1,9 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { StudySessionDetail } from '../../../core/models/StudySessionRecord';
 import type { SessionSummary } from '../../../features/study/studySessionStats';
 import { formatDurationLabel } from '../../../features/study/studySessionStats';
+import { QuickModalSurface } from '../layout/QuickModalSurface';
 import { useAppStrings } from '../../strings';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../theme';
 
@@ -27,6 +28,8 @@ export function StudySessionCompleteModal({
 }: StudySessionCompleteModalProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
 
   if (!visible || sessionSummary == null) {
     return null;
@@ -36,9 +39,9 @@ export function StudySessionCompleteModal({
   const durationSeconds = completedSessionDetail?.session.durationSeconds ?? sessionSummary.durationSeconds;
 
   return (
-    <Modal animationType="fade" onRequestClose={onContinue} transparent visible={visible}>
-      <View style={styles.overlay}>
-        <View style={styles.card}>
+    <Modal animationType="none" onRequestClose={onContinue} transparent visible={visible}>
+      <View style={[styles.overlay, isDesktop ? null : styles.overlayMobile]}>
+        <QuickModalSurface style={styles.card} visible={visible}>
           <View style={styles.headerRow}>
             <View style={styles.headerCopy}>
               <Text style={styles.eyebrow}>{strings.studySummary.badge}</Text>
@@ -79,10 +82,11 @@ export function StudySessionCompleteModal({
           </Text>
 
           <View style={styles.actions}>
-            <Pressable onPress={onContinue} style={styles.primaryButton}>
+            <Pressable accessibilityRole="button" onPress={onContinue} style={styles.primaryButton}>
               <Text style={styles.primaryButtonLabel}>{strings.studyStats.continueToStudy}</Text>
             </Pressable>
             <Pressable
+              accessibilityRole="button"
               disabled={completedSessionDetail == null || isSavingSessionStats}
               onPress={onViewStatistics}
               style={[styles.secondaryButton, completedSessionDetail == null || isSavingSessionStats ? styles.buttonDisabled : null]}
@@ -90,7 +94,7 @@ export function StudySessionCompleteModal({
               <Text style={styles.secondaryButtonLabel}>{strings.studyStats.viewDetailedStatistics}</Text>
             </Pressable>
           </View>
-        </View>
+        </QuickModalSurface>
       </View>
     </Modal>
   );
@@ -104,6 +108,10 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       justifyContent: 'center',
       padding: spacing.l
+    },
+    overlayMobile: {
+      justifyContent: 'flex-end',
+      paddingBottom: 12
     },
     card: {
       backgroundColor: colors.surface,

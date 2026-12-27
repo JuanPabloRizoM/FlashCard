@@ -64,7 +64,7 @@ const createStyles = (colors: ThemeColors) =>
   track: {
     backgroundColor: colors.surfaceMuted,
     borderColor: colors.borderStrong,
-    borderRadius: 16,
+    borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
     gap: spacing.xs,
@@ -72,7 +72,7 @@ const createStyles = (colors: ThemeColors) =>
   },
   option: {
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: 999,
     flex: 1,
     paddingHorizontal: spacing.s,
     paddingVertical: spacing.s

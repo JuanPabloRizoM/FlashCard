@@ -39,7 +39,7 @@ const createStyles = (colors: ThemeColors) =>
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: 20,
+    borderRadius: 28,
     borderWidth: 1,
     gap: spacing.s,
     justifyContent: 'center',

@@ -1,4 +1,4 @@
-import { StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { Deck } from '../../../core/models/Deck';
 import type { StudySessionRecord } from '../../../core/models/StudySessionRecord';
@@ -66,6 +66,8 @@ export function StudyDashboardPanel({
 }: StudyDashboardPanelProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
 
   return (
     <>
@@ -79,37 +81,40 @@ export function StudyDashboardPanel({
       ) : null}
 
       {decks.length > 0 ? (
-        <StudyLaunchCard
-          canStartSession={selectedDeckId != null}
-          isStartingSession={isStartingSession}
-          onStartSession={onStartSession}
-          selectedDeck={selectedDeck}
-          selectedDeckInsights={selectedDeckInsights}
-          selectedDeckLastStudiedAt={selectedDeckLastStudiedAt}
-          selectedSessionMode={selectedSessionMode}
-          selectedSessionSize={selectedSessionSize}
-          selectedTechniqueId={selectedTechniqueId}
-          sessionOverview={sessionOverview}
-        />
+        <View style={[styles.leadGrid, isDesktop ? styles.leadGridDesktop : null]}>
+          <View style={styles.leadPanel}>
+            <StudyLaunchCard
+              canStartSession={selectedDeckId != null}
+              isStartingSession={isStartingSession}
+              onStartSession={onStartSession}
+              selectedDeck={selectedDeck}
+              selectedDeckInsights={selectedDeckInsights}
+              selectedDeckLastStudiedAt={selectedDeckLastStudiedAt}
+              selectedSessionMode={selectedSessionMode}
+              selectedSessionSize={selectedSessionSize}
+              selectedTechniqueId={selectedTechniqueId}
+              sessionOverview={sessionOverview}
+            />
+          </View>
+          <View style={styles.leadPanel}>
+            <StudySetupCompactPanel
+              decks={decks}
+              isDisabled={isStartingSession}
+              onSelectDeck={onSelectDeck}
+              onSelectSessionMode={onSelectSessionMode}
+              onSelectSessionSize={onSelectSessionSize}
+              onSelectTechnique={onSelectTechnique}
+              selectedDeckId={selectedDeckId}
+              selectedSessionMode={selectedSessionMode}
+              selectedSessionSize={selectedSessionSize}
+              selectedTechniqueId={selectedTechniqueId}
+            />
+          </View>
+        </View>
       ) : null}
 
       {selectedDeck != null && isLoadingSelectedDeckDetails ? (
         <CardWorkspaceFeedbackState isLoading message={strings.common.loadingStudy} />
-      ) : null}
-
-      {decks.length > 0 ? (
-        <StudySetupCompactPanel
-          decks={decks}
-          isDisabled={isStartingSession}
-          onSelectDeck={onSelectDeck}
-          onSelectSessionMode={onSelectSessionMode}
-          onSelectSessionSize={onSelectSessionSize}
-          onSelectTechnique={onSelectTechnique}
-          selectedDeckId={selectedDeckId}
-          selectedSessionMode={selectedSessionMode}
-          selectedSessionSize={selectedSessionSize}
-          selectedTechniqueId={selectedTechniqueId}
-        />
       ) : null}
 
       {selectedDeck != null && !isLoadingSelectedDeckDetails ? (
@@ -142,6 +147,17 @@ export function StudyDashboardPanel({
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
+    leadGrid: {
+      gap: spacing.l
+    },
+    leadGridDesktop: {
+      alignItems: 'flex-start',
+      flexDirection: 'row'
+    },
+    leadPanel: {
+      flex: 1,
+      minWidth: 0
+    },
     errorText: {
       color: colors.error,
       fontSize: typography.caption

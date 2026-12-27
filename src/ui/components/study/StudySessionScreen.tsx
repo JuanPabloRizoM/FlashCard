@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { StudySessionStartResult, StudyQueueItem } from '../../../core/models/StudySession';
@@ -58,6 +58,8 @@ export function StudySessionScreen({
 }: StudySessionScreenProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
   const [isLeaveDialogVisible, setIsLeaveDialogVisible] = useState(false);
   const [isPauseDialogVisible, setIsPauseDialogVisible] = useState(false);
   const isSessionFinished = sessionSummary != null;
@@ -102,7 +104,7 @@ export function StudySessionScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.shell}>
+      <View style={[styles.shell, isDesktop ? styles.shellDesktop : null]}>
         <StudySessionShellHeader
           deckName={deckName ?? strings.screens.study.title}
           isSessionFinished={isSessionFinished}
@@ -197,11 +199,18 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1
     },
     shell: {
+      alignSelf: 'center',
       flex: 1,
       gap: spacing.s,
+      maxWidth: 920,
       paddingBottom: spacing.l,
       paddingHorizontal: spacing.l,
-      paddingTop: spacing.s
+      paddingTop: spacing.s,
+      width: '100%'
+    },
+    shellDesktop: {
+      paddingHorizontal: spacing.xxl,
+      paddingTop: spacing.xl
     },
     content: {
       flex: 1

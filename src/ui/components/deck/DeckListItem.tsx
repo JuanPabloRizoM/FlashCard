@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 
 import type { Deck } from '../../../core/models/Deck';
 import type { DeckStudyInsights } from '../../../features/study/studyInsights';
@@ -9,7 +9,7 @@ import { spacing, typography, useThemedStyles, type ThemeColors } from '../../th
 type DeckListItemProps = {
   deck: Deck;
   insights: DeckStudyInsights | null;
-  onPress: () => void;
+  onPress: (event: GestureResponderEvent) => void;
 };
 
 type DeckMetaPillProps = {
@@ -29,6 +29,8 @@ function DeckMetaPill({ label }: DeckMetaPillProps) {
 export function DeckListItem({ deck, insights, onPress }: DeckListItemProps) {
   const strings = useAppStrings();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
   const totalCards = insights?.totalCards ?? 0;
   const studyableCards = insights?.studyableCards ?? 0;
 
@@ -36,7 +38,7 @@ export function DeckListItem({ deck, insights, onPress }: DeckListItemProps) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.deckCard, pressed ? styles.deckCardPressed : null]}
+      style={({ pressed }) => [styles.deckCard, isDesktop ? styles.deckCardDesktop : null, pressed ? styles.deckCardPressed : null]}
     >
       <View style={styles.deckCardHeader}>
         <View style={styles.deckTypePill}>
@@ -63,11 +65,14 @@ const createStyles = (colors: ThemeColors) =>
   deckCard: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: 18,
+    borderRadius: 28,
     borderWidth: 1,
-    gap: spacing.s,
-    paddingHorizontal: spacing.m,
-    paddingVertical: spacing.s
+    gap: spacing.m,
+    paddingHorizontal: spacing.l,
+    paddingVertical: spacing.l
+  },
+  deckCardDesktop: {
+    borderRadius: 18
   },
   deckCardPressed: {
     backgroundColor: colors.surfaceMuted,
